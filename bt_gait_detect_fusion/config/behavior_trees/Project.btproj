@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" project_name="Project">
+    <include path="bt_tree.xml"/>
+    <!-- Description of Node Models (used by Groot) -->
+    <TreeNodesModel>
+        <Condition ID="DataPreProcessAction" editable="true">
+            <input_port name="raw_sensor_input">Description of input</input_port>
+            <output_port name="filtered_sensor_output">Description of output</output_port>
+        </Condition>
+        <Action ID="FindHeelStrike">
+            <input_port name="sensor_input">Description of input</input_port>
+            <input_port name="T_fid">tof zero-cross(from positive to negative)</input_port>
+            <input_port name="T_to">Time point of last toe off</input_port>
+            <inout_port name="mean_T_hs_potential_region">potential_region to find T heel strike</inout_port>
+            <output_port name="mean_swing_duration">mean_swing_duration</output_port>
+            <output_port name="T_hs">the time point of heel strike</output_port>
+        </Action>
+        <Action ID="FindLrZeroCross">
+            <input_port name="sensor_input">Description of input</input_port>
+            <input_port name="T_to">Description of input</input_port>
+            <inout_port name="mean_swing_duration">Description of input</inout_port>
+            <output_port name="T_fid">first tof zero-cross point time</output_port>
+        </Action>
+        <Action ID="FindToeOff">
+            <input_port name="sensor_input">Description of input</input_port>
+            <input_port name="T_hs">the time point of heel strike</input_port>
+            <inout_port name="mean_stance_duration">mean stance duration_</inout_port>
+            <output_port name="T_to">the time point of toe off</output_port>
+        </Action>
+        <Action ID="InitialStage">
+            <input_port name="sensor_input">Description of input</input_port>
+            <input_port name="duration">Description of input</input_port>
+            <output_port name="time_stamp">Description of input</output_port>
+            <output_port name="T_to">Description of input</output_port>
+            <output_port name="init_mean_swing_duration">Description of output</output_port>
+            <output_port name="init_mean_T_hs_potential_region">potential_region to find T heel strike</output_port>
+            <output_port name="init_mean_stance_duration">mean_stance_duration</output_port>
+        </Action>
+    </TreeNodesModel>
+</root>

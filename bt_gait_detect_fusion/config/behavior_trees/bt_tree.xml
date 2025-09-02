@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4">
+  <BehaviorTree ID="MainTree">
+    <Sequence>
+      <Script code="state:=kTODetectionState;&#10;&#10; non_firstrun:= false; T_to:=0;T_hs:=0;T_fid:=0"/>
+      <ReactiveSequence>
+        <DataPreProcessAction name="Low_pass_filter"
+                              raw_sensor_input="{sensor_data_raw}"
+                              filtered_sensor_output="{sensor_data_filtered}"/>
+        <Repeat num_cycles="-1">
+          <Sequence>
+            <InitialStage name="initial_stage"
+                          sensor_input="{sensor_data_filtered}"
+                          duration="6.0"
+                          time_stamp="{start_time_stamp}"
+                          T_to="{T_to}"
+                          T_hs="{T_hs}"
+                          init_mean_swing_duration="{mean_swing_duration}"
+                          init_mean_T_hs_potential_region="{mean_T_hs_potential_region}"
+                          init_mean_stance_duration="{mean_stance_duration}"
+                          _skipIf="non_firstrun"
+                          _onSuccess="non_firstrun=true"/>
+            <FindToeOff name="find_toe_off"
+                        sensor_input="{sensor_data_filtered}"
+                        T_hs="{T_hs}"
+                        mean_stance_duration="{mean_stance_duration}"
+                        T_to="{T_to}"
+                        _skipIf="state != kTODetectionState"
+                        _onSuccess="state = kHSDetectionState"/>
+            <FindLrZeroCross name="find_LR_zero_cross_point"
+                             sensor_input="{sensor_data_filtered}"
+                             T_to="{T_to}"
+                             mean_swing_duration="{mean_swing_duration}"
+                             T_fid="{T_fid}"
+                             _skipIf="state != kHSDetectionState"/>
+            <FindHeelStrike name="find_heel_strike"
+                            sensor_input="{sensor_data_filtered}"
+                            T_fid="{T_fid}"
+                            T_to="{T_to}"
+                            mean_T_hs_potential_region="{mean_T_hs_potential_region}"
+                            mean_swing_duration="{mean_swing_duration}"
+                            T_hs="{T_hs}"
+                            _skipIf="state != kHSDetectionState"
+                            _onSuccess="state = kTODetectionState"/>
+          </Sequence>
+        </Repeat>
+      </ReactiveSequence>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Description of Node Models (used by Groot) -->
+  <TreeNodesModel>
+    <Condition ID="DataPreProcessAction"
+               editable="true">
+      <input_port name="raw_sensor_input">Description of input</input_port>
+      <output_port name="filtered_sensor_output">Description of output</output_port>
+    </Condition>
+    <Action ID="FindHeelStrike">
+      <input_port name="sensor_input">Description of input</input_port>
+      <input_port name="T_fid">tof zero-cross(from positive to negative)</input_port>
+      <input_port name="T_to">Time point of last toe off</input_port>
+      <inout_port name="mean_T_hs_potential_region">potential_region to find T heel strike</inout_port>
+      <inout_port name="mean_swing_duration">mean_swing_duration</inout_port>
+      <output_port name="T_hs">the time point of heel strike</output_port>
+    </Action>
+    <Action ID="FindLrZeroCross">
+      <input_port name="sensor_input">Description of input</input_port>
+      <input_port name="T_to">Description of input</input_port>
+      <inout_port name="mean_swing_duration">Description of input</inout_port>
+      <output_port name="T_fid">first tof zero-cross point time</output_port>
+    </Action>
+    <Action ID="FindToeOff">
+      <input_port name="sensor_input">Description of input</input_port>
+      <input_port name="T_hs">the time point of heel strike</input_port>
+      <inout_port name="mean_stance_duration">mean stance duration_</inout_port>
+      <output_port name="T_to">the time point of toe off</output_port>
+    </Action>
+    <Action ID="InitialStage">
+      <input_port name="sensor_input">Description of input</input_port>
+      <input_port name="duration">Description of input</input_port>
+      <output_port name="time_stamp">Description of input</output_port>
+      <output_port name="T_to">Description of input</output_port>
+      <output_port name="T_hs">The latest T_hs timestamp</output_port>
+      <output_port name="init_mean_swing_duration">Description of output</output_port>
+      <output_port name="init_mean_T_hs_potential_region">potential_region to find T heel strike</output_port>
+      <output_port name="init_mean_stance_duration">mean_stance_duration</output_port>
+    </Action>
+  </TreeNodesModel>
+
+</root>
